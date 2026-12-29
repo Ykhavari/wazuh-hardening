@@ -1,0 +1,66 @@
+// Excerpt with placeholder values. 100.64.0.10 = laptop, 100.64.0.20 = PC,
+// 100.64.0.50 = Wazuh VM (tailnet), 192.168.50.142 = Wazuh VM (LAN).
+{
+	"hosts": {
+		"laptop": "100.64.0.10",
+		"pc":     "100.64.0.20",
+		"phone":  "100.64.0.30",
+	},
+
+	"tagOwners": {
+		"tag:wazuh": ["autogroup:admin"],
+	},
+
+	"grants": [
+		// My own devices. Tagged devices, such as the VM, are not included.
+		{
+			"src": ["me@example.com"],
+			"dst": ["autogroup:self"],
+			"ip":  ["*"],
+		},
+		// The home LAN, except the Wazuh VM at .142.
+		{
+			"src": ["me@example.com"],
+			"dst": [
+				"192.168.50.0/25",
+				"192.168.50.128/29",
+				"192.168.50.136/30",
+				"192.168.50.140/31",
+				"192.168.50.143/32",
+				"192.168.50.144/28",
+				"192.168.50.160/27",
+				"192.168.50.192/26",
+			],
+			"ip": ["*"],
+		},
+		// Laptop: SSH, dashboard, agent ports.
+		{
+			"src": ["100.64.0.10"],
+			"dst": ["100.64.0.50", "192.168.50.142"],
+			"ip":  ["tcp:22", "tcp:443", "tcp:1514", "tcp:1515"],
+		},
+		// PC: dashboard and agent ports, no SSH.
+		{
+			"src": ["100.64.0.20"],
+			"dst": ["100.64.0.50", "192.168.50.142"],
+			"ip":  ["tcp:443", "tcp:1514", "tcp:1515"],
+		},
+	],
+
+	"tests": [
+		{
+			"src":    "laptop",
+			"accept": ["100.64.0.50:22", "100.64.0.50:443"],
+			"deny":   ["192.168.50.142:9200", "192.168.50.142:55000"],
+		},
+		{
+			"src":    "pc",
+			"accept": ["100.64.0.50:443", "100.64.0.50:1514", "100.64.0.50:1515"],
+			"deny":   ["192.168.50.142:22"],
+		},
+		{
+			"src":  "phone",
+			"deny": ["192.168.50.142:22", "192.168.50.142:443"],
+		},
+	],
+}

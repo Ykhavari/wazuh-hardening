@@ -1,0 +1,57 @@
+<!-- Addresses and names are placeholders. Goes in /var/ossec/etc/rules/ -->
+<group name="homelab,">
+
+  <!-- Firewall: repeated blocks from outside are routine noise. Keep them, don't alert. -->
+  <rule id="100100" level="5">
+    <if_sid>87702</if_sid>
+    <description>Firewall: repeated blocks from $(srcip).</description>
+  </rule>
+
+  <!-- The same thing from inside my own network is worth a look. -->
+  <rule id="100101" level="7">
+    <if_sid>87702</if_sid>
+    <srcip>192.168.50.0/24</srcip>
+    <description>Firewall: repeated blocks from home device $(srcip).</description>
+  </rule>
+
+  <!-- Package updates are automatic now, so log them quietly. -->
+  <rule id="100102" level="3">
+    <if_sid>2902,2904</if_sid>
+    <description>Package change: $(package) $(dpkg_status).</description>
+  </rule>
+
+  <!-- macOS opens and closes ports all day. -->
+  <rule id="100103" level="3">
+    <if_sid>533</if_sid>
+    <location>my-laptop</location>
+    <description>Laptop: listening ports changed.</description>
+  </rule>
+
+  <!-- SSH login to the VM from anything other than the Laptop. -->
+  <rule id="100110" level="12">
+    <if_sid>5715</if_sid>
+    <match negate="yes">from 100.64.0.10 port|from 192.168.50.20 port</match>
+    <description>SSH login from an unexpected address: $(srcip).</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1021.004</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!-- The firewall and the Wazuh VM should never stop reporting. -->
+  <rule id="100111" level="12">
+    <if_sid>504</if_sid>
+    <match>my-firewall|my-siem</match>
+    <description>A critical agent stopped reporting.</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Tell me when Wazuh is back after a restart. -->
+  <rule id="100112" level="12">
+    <if_sid>502</if_sid>
+    <description>Wazuh has started.</description>
+  </rule>
+</group>

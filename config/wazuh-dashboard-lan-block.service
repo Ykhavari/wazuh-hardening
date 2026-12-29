@@ -1,0 +1,14 @@
+[Unit]
+Description=Allow the Wazuh dashboard over Tailscale only
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/iptables -w -D DOCKER-USER ! -i tailscale0 -p tcp -m conntrack --ctstate DNAT --ctorigdstport 443 --ctdir ORIGINAL -j DROP
+ExecStart=/usr/sbin/iptables -w -I DOCKER-USER ! -i tailscale0 -p tcp -m conntrack --ctstate DNAT --ctorigdstport 443 --ctdir ORIGINAL -j DROP
+ExecStop=/usr/sbin/iptables -w -D DOCKER-USER ! -i tailscale0 -p tcp -m conntrack --ctstate DNAT --ctorigdstport 443 --ctdir ORIGINAL -j DROP
+
+[Install]
+WantedBy=multi-user.target

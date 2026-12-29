@@ -1,0 +1,13 @@
+# Excerpt: the published ports, changed from Wazuh's single-node docker-compose.yml.
+services:
+  wazuh.manager:
+    ports:
+      - "1514:1514"
+      - "1515:1515"
+      - "127.0.0.1:55000:55000"
+  wazuh.indexer:
+    ports:
+      - "127.0.0.1:9200:9200"
+  wazuh.dashboard:
+    ports:
+      - "127.0.0.1:443:5601"

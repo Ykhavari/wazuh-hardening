@@ -1,0 +1,10 @@
+# Never commit real deployment files
+docker-compose.yml
+*.pem
+*.key
+internal_users.yml
+wazuh.yml
+.env
+wazuh_manager.conf
+authd.pass
+client.keys
